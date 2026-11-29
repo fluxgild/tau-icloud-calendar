@@ -1,0 +1,34 @@
+{
+  "name": "tau-fluxgild-icloud-calendar",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && node build.mjs",
+    "install:local": "node install-local.mjs",
+    "update:local": "node install-local.mjs --replace",
+    "test": "node tests/build-and-run.mjs"
+  },
+  "dependencies": {
+    "@tau/plugins": "npm:@xiongtao.xt/tau-plugins@0.64.0",
+    "@tau/ui": "npm:@xiongtao.xt/tau-ui@0.7.1",
+    "fast-xml-parser": "^5.12.1",
+    "ical.js": "^2.2.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.0.0",
+    "@types/react": "19.2.0",
+    "@types/react-dom": "19.2.0",
+    "adm-zip": "0.5.16",
+    "esbuild": "0.25.12",
+    "typescript": "5.8.3"
+  }
+}

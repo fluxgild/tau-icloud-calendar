@@ -1,0 +1,72 @@
+{
+  "id": "fluxgild.taunote.icloud-calendar",
+  "name": "iCloud 日历同步",
+  "description": "把 iCloud 日历与 Tau 日程双向同步：两边的新增、修改与删除都会同步过去。",
+  "categories": [
+    "sync"
+  ],
+  "keywords": [
+    "iCloud",
+    "日历",
+    "行事历",
+    "CalDAV",
+    "同步",
+    "Apple",
+    "calendar"
+  ],
+  "locales": [
+    "zh-CN",
+    "zh-TW",
+    "en-US"
+  ],
+  "i18n": {
+    "zh-TW": {
+      "name": "iCloud 日曆同步",
+      "description": "把你的 iCloud 日曆與 Tau 日程雙向同步：兩邊的新增、修改與刪除都會同步過去。",
+      "keywords": [
+        "iCloud",
+        "日曆",
+        "行事曆",
+        "CalDAV",
+        "同步",
+        "Apple",
+        "calendar"
+      ]
+    },
+    "en-US": {
+      "name": "iCloud Calendar Sync",
+      "description": "Two-way sync between your iCloud calendars and Tau schedules: adds, edits and deletions flow both ways.",
+      "keywords": [
+        "iCloud",
+        "calendar",
+        "CalDAV",
+        "sync",
+        "Apple"
+      ]
+    }
+  },
+  "version": "1.0.1",
+  "targets": {
+    "desktop": {
+      "minAppVersion": "0.68.0"
+    }
+  },
+  "permissions": [
+    "calendar:read",
+    "calendar:write",
+    "calendar:delete"
+  ],
+  "backend": {
+    "entry": "backend.js",
+    "runtime": "node",
+    "apiVersion": 1,
+    "scope": "application",
+    "activation": "on-demand",
+    "lifetime": "idle",
+    "reason": "用你的 Apple ID 连线 iCloud 日历，读写日程并保存同步对照表",
+    "systemAccess": [
+      "network",
+      "filesystem"
+    ]
+  }
+}

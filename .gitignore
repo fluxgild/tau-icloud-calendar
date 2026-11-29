@@ -1,0 +1,52 @@
+# 依賴與建置產物
+node_modules/
+.sdk/
+dist/
+tests/run.mjs
+
+# 憑證與本機設定：任何一個被提交都會洩漏帳號
+.env
+.env.*
+credentials.json
+credentials*.json
+secrets.json
+secrets*.json
+icloud-calendar.json
+icloud-calendar.json.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# 使用者資料與日曆匯出，絕不進版控
+*.ics
+*.ical
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# 日誌與暫存
+*.log
+*.tmp
+*.tmp.*
+*.bak
+local-data/
+debug/
+diagnostics/
+
+# AI 代理工具的本機設定與 session 資料
+.agent/
+.agents/
+.claude/
+.codex/
+.hindsight/
+*.session
+session-*.json
+
+# 作業系統
+.DS_Store
+Thumbs.db

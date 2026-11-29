@@ -1,0 +1,93 @@
+/* 全部選擇器加 ic- 前綴，避免跟 Tau 自己的樣式打架。
+   外框與內距由 Tau 的設定卡片提供，這裡只管堆疊與間距。 */
+.ic-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ic-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ic-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ic-label {
+  font-size: 13px;
+  color: var(--text-2, #666);
+}
+
+.ic-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.ic-progress {
+  font-size: 12px;
+  color: var(--text-2, #666);
+}
+
+.ic-error {
+  color: var(--danger-text, #c02626);
+}
+
+.ic-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ic-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.ic-item-error {
+  color: var(--danger-text, #c02626);
+}
+
+.ic-item-action {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2, #666);
+}
+
+.ic-item-title {
+  font-weight: 500;
+}
+
+.ic-item-when {
+  color: var(--text-2, #666);
+  font-variant-numeric: tabular-nums;
+}
+
+.ic-item-detail {
+  color: var(--text-3, #888);
+  font-size: 12px;
+}
+
+.ic-notes {
+  margin-top: 12px;
+}
+
+.ic-note {
+  font-size: 12px;
+  color: var(--text-2, #666);
+}
