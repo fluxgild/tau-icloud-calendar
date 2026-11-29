@@ -13,7 +13,9 @@
     "build": "tsc --noEmit && node build.mjs",
     "install:local": "node install-local.mjs",
     "update:local": "node install-local.mjs --replace",
-    "test": "node tests/build-and-run.mjs"
+    "test": "node tests/build-and-run.mjs",
+    "dev:package": "node scripts/build-dev-package.mjs",
+    "dev:install": "node build.mjs && node scripts/build-dev-package.mjs --install"
   },
   "dependencies": {
     "@tau/plugins": "npm:@xiongtao.xt/tau-plugins@0.64.0",
