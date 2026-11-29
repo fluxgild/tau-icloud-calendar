@@ -33,7 +33,6 @@ const legacy = {
   apiVersion: 1,
   format: "cjs",
   main: "main.js",
-  ...(manifest.styles ? { styles: "main.css" } : {}),
   categories: manifest.categories,
   keywords: manifest.keywords,
   permissions: manifest.permissions,
@@ -64,6 +63,10 @@ for (const name of files.filter(name => name.endsWith(".js") || name.endsWith(".
 }
 if (Object.keys(legacy.integrity).length === 0)
   throw new Error("沒有任何可計算摘要的產物，開發包會裝不起來");
+
+// 格式 4 的 manifest 沒有 styles 欄位（由打包器補），格式 2 要自己寫，
+// 否則 Tau 不會載入 main.css，設定頁會變成沒有樣式的純文字。
+if (legacy.integrity["main.css"]) legacy.styles = "main.css";
 
 await writeFile(path.join(staging, "manifest.json"), JSON.stringify(legacy, null, 2));
 
