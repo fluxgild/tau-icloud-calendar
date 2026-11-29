@@ -11,8 +11,10 @@
  * 把密碼再複製一次進報告就等於沒修。
  */
 import { createHash } from "node:crypto";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import AdmZip from "adm-zip";
 
 /** 允許出現在包裡的檔名（相對於包根目錄）。 */
 const ALLOWED_EXACT = new Set([
@@ -157,14 +159,25 @@ export async function digestOf(root) {
   return out;
 }
 
-// CLI：node scripts/verify-package.mjs <解開的目錄>
+// CLI：node scripts/verify-package.mjs <解開的目錄或 .zip>
 if (process.argv[1] && process.argv[1].endsWith("verify-package.mjs")) {
   const target = process.argv[2];
   if (!target) {
-    console.error("用法：node scripts/verify-package.mjs <解開的插件包目錄>");
+    console.error("用法：node scripts/verify-package.mjs <解開的插件包目錄或 .zip>");
     process.exit(2);
   }
-  const result = await verifyPackage(target);
+  // 直接吃 ZIP 比較實用：發佈前檢查的就是這個檔，不必先手動解壓。
+  let result;
+  if (target.endsWith(".zip")) {
+    const zip = new AdmZip(target);
+    const entries = zip.getEntries().filter(entry => !entry.isDirectory);
+    const staged = await mkdtemp(path.join(tmpdir(), "verify-"));
+    zip.extractAllTo(staged, true);
+    const root = entries.length > 0 ? path.join(staged, entries[0].entryName.split("/")[0]) : staged;
+    result = await verifyPackage(root);
+  } else {
+    result = await verifyPackage(target);
+  }
   if (result.ok) {
     console.log(`檢查通過：${result.files.length} 個檔案`);
   } else {

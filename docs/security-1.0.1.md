@@ -68,7 +68,8 @@
 | 日曆頁無法放同步按鈕 | Tau 沒有日曆頁的插件插槽（`PLUGIN_ENTITY_PANEL_KINDS` 只有 card/article/document）。現以設定頁 + `⌘K` 命令替代。 |
 | 「打開日曆時同步」 | Tau 只在整個視窗切換時派 `tau:app-foreground`，內部切頁不派事件。現以「回到 Tau 時同步」替代。 |
 | 備註 markdown 往返失真（巢狀清單/粗體） | Tau 備註是編輯器節點 JSON，轉 markdown 會丟失結構；目前偵測到 `lossy` 才跳過，但備註本身仍可能被簡化。建議下一版改用節點 JSON 直接寫入。 |
-| Git 歷史仍含真實 DSID 與日程名稱 | 需要 force push 改寫歷史，屬破壞性操作，需使用者明確確認（第 6 節）。 |
+
+Git 歷史的私人資料問題已於第 6 節處理完畢，不再是未修復項。
 
 ## 4. 測試結果
 
@@ -80,7 +81,7 @@
 
 ## 5. ZIP 掃描結果
 
-`dist/fluxgild.taunote.icloud-calendar-1.0.1.zip`（9 個檔案）：
+`dist/fluxgild.taunote.icloud-calendar-1.0.1.zip`（9 個檔案，共 854425 bytes）：
 
 ```
 backend.js 486547  main.js 341917  main.css 1247  manifest.json 2053
@@ -90,32 +91,34 @@ CHANGELOG.md 3382  LICENSE 1065
 
 - 無 `node_modules`、`.git`、source map、測試檔、log、`.ics`、`.db`。
 - 打包後 manifest 為 `formatVersion: 4`、`profile: desktop-v1`、`targets.desktop.minAppVersion: 0.68.0`、`integrity` 三筆。
-- 內容掃描：無 `/Users/<name>/` 機器路徑、無 DSID 樣式、無私鑰、無 token。`backend.js` 中出現的 `password` 字樣全部是 i18n 文案。
+- 內容掃描：無機器路徑（家目錄前綴）、無 DSID 樣式、無私鑰、無 token。`backend.js` 中出現的 `password` 字樣全部是 i18n 文案。
 - 執行檔連結確認：`secrets.set`、`secrets.get`、`session.open`、`legacy.scrub`、`account.reset`、`deleteGuard` 都在 `main.js`；`backend.js` 內**沒有** `ctx.secrets`。
 
-## 6. Git 歷史清理方案（**需你確認後才執行**）
+## 6. Git 歷史清理（已執行：全新建庫）
 
-現況：`git rev-list --all` 只有 2 個舊 commit（`482987c` v1.0.0、`ad9b7c4` 建置腳本），兩者的 `tests/run.ts` 都含：
+原仓库 `fluxgild/tau-icloud-calendar` 的 2 个旧 commit（`482987c` v1.0.0、`ad9b7c4` 建置脚本）
+在 `tests/run.ts` 里含真实 DSID、两个真实日程名称、真实 Tau id 与 calendar id。
+**没有**泄漏 App 专用密码或 Apple ID 明文。
 
-- 真實 iCloud DSID（CalDAV 路徑第一段的長數字，已遮蔽）：`/<DSID>/calendars/home/`
-- 兩個真實日程名稱（已從本報告移除）
-- 真實 Tau id 與 calendar id：`tauId: "482"`、`calendarId: "4"`
+经你确认后采用「完全重来」，实际执行：
 
-**沒有**洩漏 App 專用密碼或 Apple ID 明文。這些 commit 已 push 並發佈為 v1.0.0 Release。
+1. 你手动删除了旧 repo（连同 v1.0.0 Release 与资产）。
+2. 本机以 orphan 分支重建单一 commit `f11c340`，工作树全量去识别化。
+3. 删除旧 `main`、旧 `v1.0.0` tag、`refs/remotes/origin/main`，`git reflog expire --expire=now --all`
+   后 `git gc --prune=now --aggressive`；现已确认 `git cat-file -t 482987c` 与 `ad9b7c4`
+   都回 "Not a valid object name"。
+4. 用同名 `fluxgild/tau-icloud-calendar` 重建仓库并 push。
 
-建議方案（依風險排序）：
+结果：远端代码搜索查真实 DSID 命中 0；`git grep` 整棵树无 DSID、无真实日程名、
+无 Apple ID、无密码。**没有打 tag、没有创建 Release、没有提交插件中心**。
 
-1. **只做前向修復（風險最低）**：保留歷史，v1.0.1 起不再含真實資料；v1.0.0 Release 標記為舊版。已曝光的是 DSID 與兩個日程名稱，DSID 不含密碼、無法單獨用於登入。
-2. **改寫歷史（需要你明確同意）**：
-   ```bash
-   git filter-repo --replace-text <(printf '/1000******/==>1000000001\n<真實日程名>==>示例日程甲\n<真實日程名>==>示例日程乙\n')
-   git push --force --all && git push --force --tags
-   ```
-   之後還需要：刪除並重建 v1.0.0 tag 與 Release、在插件中心撤回舊版、告知已 clone/fork 的人重新取得。
-   注意：GitHub 會保留一段時間的 unreachable commit，其他人既有的 clone 與已下載的 Release ZIP 不會被改寫。
-3. **完全重來**：刪除 repo 與 Release，用新的乾淨歷史重新提交。
+残留风险（已无法进一步消除）：
 
-我**沒有**執行任何改寫、force push、刪 tag 或刪 Release。
+- 旧 v1.0.0 Release 的 ZIP 曾被下载 1 次，那份副本不受影响。
+- 若曾有人 clone/fork 旧仓库，其本地副本仍在；仓库已删除，无法追回。
+
+备份：清理前的完整历史以 `git bundle` 保存在 `/tmp/tau-icloud-calendar-backup2.bundle`
+（含旧 commit，仅供本机取证，**不要上传**）。
 
 ## 7. 需要 TauNote 作者支援的能力
 
@@ -132,4 +135,4 @@ CHANGELOG.md 3382  LICENSE 1065
 - 確認升級時舊版明文密碼會搬到 Secrets 並清掉（可用一個舊版後台資料檔實測）。
 - 確認主窗口鎖住時 `probeSecrets()` 回 false，設定頁顯示的是「安全儲存不可用」而不是「未連線」。
 - 確認 `gitleaks` 在 CI 的首次執行結果（本機無法執行）。
-- 決定第 6 節的歷史處理方式後，再決定是否建立 `v1.0.1` tag 走正式發佈流程。
+- 歷史已於第 6 節處理完畢（舊 repo 刪除、乾淨重建）。實機驗證通過後，再建立 `v1.0.1` tag 走正式發佈流程。

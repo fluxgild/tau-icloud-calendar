@@ -60,11 +60,7 @@ jobs:
       - name: 检查最终 ZIP
         env:
           ARCHIVE: ${{ steps.package.outputs.archive }}
-        run: |
-          rm -rf /tmp/release-check
-          mkdir -p /tmp/release-check
-          unzip -q "$ARCHIVE" -d /tmp/release-check
-          node scripts/verify-package.mjs "/tmp/release-check/$(ls /tmp/release-check | head -n1)"
+        run: node scripts/verify-package.mjs "$ARCHIVE"
 
       - name: 发布 ZIP 到 GitHub Release
         env:
