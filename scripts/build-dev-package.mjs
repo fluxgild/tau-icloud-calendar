@@ -9,6 +9,7 @@
  *
  * 用法：node scripts/build-dev-package.mjs
  */
+import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import AdmZip from "adm-zip";
@@ -49,6 +50,21 @@ for (const name of files) {
     if (error.code !== "ENOENT") throw error;
   }
 }
+
+// 完整性摘要一定要算：Tau 載入時會逐檔比對，空的 integrity 會被判為
+// 「插件產物缺少有效的完整性摘要」而拒絕載入，外掛根本不會出現在可用清單裡。
+for (const name of files.filter(name => name.endsWith(".js") || name.endsWith(".css"))) {
+  try {
+    legacy.integrity[name] = createHash("sha256")
+      .update(await readFile(path.join(staging, name)))
+      .digest("hex");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+}
+if (Object.keys(legacy.integrity).length === 0)
+  throw new Error("沒有任何可計算摘要的產物，開發包會裝不起來");
+
 await writeFile(path.join(staging, "manifest.json"), JSON.stringify(legacy, null, 2));
 
 const zip = new AdmZip();
