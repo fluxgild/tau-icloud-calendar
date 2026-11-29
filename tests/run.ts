@@ -853,7 +853,7 @@ END:VCALENDAR</C:calendar-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:
   console.log("敏感資料");
 
   await test("Apple ID 與 href 對外一律遮蔽", () => {
-    assert.equal(maskAppleId("max@salad.example"), "m***@salad.example");
+    assert.equal(maskAppleId("someone@example.com"), "s***@example.com");
     assert.equal(maskAppleId(""), "");
     assert.equal(maskHref("/1000000001/calendars/work/"), "…/work");
     assert.ok(!maskHref("/1000000001/calendars/work/").includes("1000000001"));
@@ -861,11 +861,11 @@ END:VCALENDAR</C:calendar-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:
 
   await test("例外訊息裡的密碼、Apple ID、DSID 會被換掉", () => {
     const text = redactSecrets(
-      "connect failed for max@salad.example with App-Pass-Word-1234 at /1000000001/calendars/work/",
-      { appleId: "max@salad.example", password: "App-Pass-Word-1234" }
+      "connect failed for someone@example.com with App-Pass-Word-1234 at /1000000001/calendars/work/",
+      { appleId: "someone@example.com", password: "App-Pass-Word-1234" }
     );
     assert.ok(!text.includes("App-Pass-Word-1234"));
-    assert.ok(!text.includes("max@salad.example"));
+    assert.ok(!text.includes("someone@example.com"));
     assert.ok(!text.includes("1000000001"));
   });
 
@@ -875,10 +875,10 @@ END:VCALENDAR</C:calendar-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:
   const storePath = join(tempDir, "icloud-calendar.json");
 
   await test("帳號識別碼不含 Apple ID 原文", () => {
-    const id = accountIdOf("max@salad.example");
+    const id = accountIdOf("someone@example.com");
     assert.ok(id.startsWith("a"));
     assert.ok(!id.includes("max"));
-    assert.equal(id, accountIdOf(" max@salad.example "));
+    assert.equal(id, accountIdOf(" someone@example.com "));
   });
 
   await test("存檔權限是 0600", async () => {
@@ -940,7 +940,7 @@ END:VCALENDAR</C:calendar-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:
     const legacyDir = mkdtempSync(join(tmpdir(), "tau-icloud-legacy-"));
     writeFileSync(
       join(legacyDir, "icloud-calendar.json"),
-      JSON.stringify({ appleId: "max@salad.example", password: "App-Pass-Word-1234", links: {}, config: {} }),
+      JSON.stringify({ appleId: "someone@example.com", password: "App-Pass-Word-1234", links: {}, config: {} }),
       "utf8"
     );
     const store = new Store(legacyDir);
@@ -956,7 +956,7 @@ END:VCALENDAR</C:calendar-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:
     writeFileSync(
       join(dir, "icloud-calendar.json"),
       JSON.stringify({
-        appleId: "max@salad.example",
+        appleId: "someone@example.com",
         password: "App-Pass-Word-1234",
         links: {},
         config: {},
